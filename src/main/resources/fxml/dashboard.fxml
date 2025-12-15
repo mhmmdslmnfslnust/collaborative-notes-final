@@ -37,6 +37,10 @@
             <HBox alignment="CENTER_LEFT" spacing="15">
                 <Button text="+ Create Note" onAction="#handleCreateNote" styleClass="primary-button"/>
                 <Region HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="searchField" promptText="Search notes... (e.g., title:&quot;Project&quot; AND priority:high)" 
+                           prefWidth="400" styleClass="text-field"/>
+                <Button text="Search" onAction="#handleSearch" styleClass="primary-button"/>
+                <Button text="Clear" onAction="#handleClearSearch" styleClass="secondary-button"/>
                 <ComboBox fx:id="filterComboBox" promptText="Filter by Status" styleClass="combo-box"/>
                 <Button text="Refresh" onAction="#handleRefresh" styleClass="secondary-button"/>
             </HBox>

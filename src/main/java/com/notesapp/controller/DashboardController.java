@@ -3,6 +3,10 @@ package com.notesapp.controller;
 import com.notesapp.App;
 import com.notesapp.model.Note;
 import com.notesapp.model.User;
+import com.notesapp.search.SearchCriteria;
+import com.notesapp.search.SearchEvaluator;
+import com.notesapp.search.SearchQueryException;
+import com.notesapp.search.SearchQueryParser;
 import com.notesapp.service.NoteService;
 import com.notesapp.util.SessionManager;
 import javafx.fxml.FXML;
@@ -17,6 +21,7 @@ import javafx.scene.text.Text;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class DashboardController {
     @FXML
@@ -25,9 +30,12 @@ public class DashboardController {
     private VBox notesContainer;
     @FXML
     private ComboBox<String> filterComboBox;
+    @FXML
+    private TextField searchField;
 
     private final NoteService noteService = new NoteService();
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy");
+    private String currentSearchQuery = null;
 
     @FXML
     public void initialize() {
@@ -41,6 +49,41 @@ public class DashboardController {
         loadNotes();
     }
 
+    @FXML
+    private void handleSearch() {
+        String query = searchField.getText().trim();
+        
+        if (query.isEmpty()) {
+            currentSearchQuery = null;
+            loadNotes();
+            return;
+        }
+
+        try {
+            SearchQueryParser parser = new SearchQueryParser();
+            SearchCriteria criteria = parser.parse(query);
+            currentSearchQuery = query;
+            loadNotes();
+        } catch (SearchQueryException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Search Error");
+            alert.setHeaderText("Invalid search syntax");
+            alert.setContentText(e.getMessage() + "\n\nExamples:\n" +
+                "title:\"Project\"\n" +
+                "priority:high\n" +
+                "status:\"To Do\" AND priority:high\n" +
+                "(title:\"Meeting\" OR title:\"Discussion\") AND priority:high");
+            alert.showAndWait();
+        }
+    }
+
+    @FXML
+    private void handleClearSearch() {
+        searchField.clear();
+        currentSearchQuery = null;
+        loadNotes();
+    }
+
     private void loadNotes() {
         notesContainer.getChildren().clear();
         User currentUser = SessionManager.getInstance().getCurrentUser();
@@ -48,14 +91,33 @@ public class DashboardController {
 
         String filter = filterComboBox.getValue();
         
-        for (Note note : notes) {
-            if (filter.equals("All") || note.getStatus().equals(filter)) {
-                notesContainer.getChildren().add(createNoteCard(note));
+        // Apply status filter
+        List<Note> filteredNotes = notes.stream()
+            .filter(note -> filter.equals("All") || note.getStatus().equals(filter))
+            .collect(Collectors.toList());
+
+        // Apply search filter if query exists
+        if (currentSearchQuery != null && !currentSearchQuery.trim().isEmpty()) {
+            try {
+                SearchQueryParser parser = new SearchQueryParser();
+                SearchCriteria criteria = parser.parse(currentSearchQuery);
+                
+                filteredNotes = SearchEvaluator.filter(filteredNotes, criteria);
+            } catch (SearchQueryException e) {
+                // Already handled in handleSearch
             }
         }
 
+        // Display notes
+        for (Note note : filteredNotes) {
+            notesContainer.getChildren().add(createNoteCard(note));
+        }
+
         if (notesContainer.getChildren().isEmpty()) {
-            Label emptyLabel = new Label("No notes found. Create your first note!");
+            String message = currentSearchQuery != null 
+                ? "No notes found matching your search. Try a different query."
+                : "No notes found. Create your first note!";
+            Label emptyLabel = new Label(message);
             emptyLabel.setStyle("-fx-text-fill: #666; -fx-font-size: 14px;");
             notesContainer.getChildren().add(emptyLabel);
         }

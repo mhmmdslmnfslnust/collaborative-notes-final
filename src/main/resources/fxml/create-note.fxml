@@ -23,6 +23,15 @@
 
     <VBox spacing="15" VBox.vgrow="ALWAYS">
         <VBox spacing="5">
+            <Label text="Template (Optional)" styleClass="field-label"/>
+            <HBox spacing="10">
+                <ComboBox fx:id="templateComboBox" promptText="None - Start from blank" 
+                          maxWidth="Infinity" styleClass="combo-box" HBox.hgrow="ALWAYS"/>
+                <Button text="Apply Template" onAction="#handleApplyTemplate" styleClass="secondary-button"/>
+            </HBox>
+        </VBox>
+
+        <VBox spacing="5">
             <Label text="Title" styleClass="field-label"/>
             <TextField fx:id="titleField" promptText="Enter note title" styleClass="text-field"/>
         </VBox>
