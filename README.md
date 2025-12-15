@@ -17,7 +17,7 @@ A JavaFX desktop application for creating and managing collaborative notes with 
 
 ## Running the Application
 1. Start MongoDB server
-2. Run: `c`
+2. Run: `mvn javafx:run`
 
 ## Database
 - Database: `notesapp_db`
