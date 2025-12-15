@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.notesapp.controller.CreateNoteController"
+      styleClass="root-pane"
+      spacing="20">
+    
+    <padding>
+        <Insets top="30" right="30" bottom="30" left="30"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="15">
+        <Text text="Create New Note" styleClass="title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Cancel" onAction="#handleCancel" styleClass="secondary-button"/>
+    </HBox>
+
+    <VBox spacing="15" VBox.vgrow="ALWAYS">
+        <VBox spacing="5">
+            <Label text="Title" styleClass="field-label"/>
+            <TextField fx:id="titleField" promptText="Enter note title" styleClass="text-field"/>
+        </VBox>
+
+        <VBox spacing="5" VBox.vgrow="ALWAYS">
+            <Label text="Description" styleClass="field-label"/>
+            <TextArea fx:id="descriptionArea" promptText="Enter note description" 
+                      styleClass="text-area" wrapText="true" VBox.vgrow="ALWAYS"/>
+        </VBox>
+
+        <HBox spacing="15">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Status" styleClass="field-label"/>
+                <ComboBox fx:id="statusComboBox" maxWidth="Infinity" styleClass="combo-box"/>
+            </VBox>
+
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Priority" styleClass="field-label"/>
+                <ComboBox fx:id="priorityComboBox" maxWidth="Infinity" styleClass="combo-box"/>
+            </VBox>
+        </HBox>
+
+        <Label fx:id="errorLabel" styleClass="error-label" visible="false"/>
+
+        <Button text="Create Note" onAction="#handleCreateNote" 
+                styleClass="primary-button" maxWidth="Infinity"/>
+    </VBox>
+</VBox>

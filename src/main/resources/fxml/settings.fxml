@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.notesapp.controller.SettingsController"
+      styleClass="root-pane"
+      spacing="20">
+    
+    <padding>
+        <Insets top="30" right="30" bottom="30" left="30"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="15">
+        <Button text="← Back" onAction="#handleBack" styleClass="secondary-button"/>
+        <Text text="Settings" styleClass="title"/>
+    </HBox>
+
+    <VBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox spacing="15" styleClass="settings-section">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <Text text="Profile Information" styleClass="section-title"/>
+
+            <VBox spacing="5">
+                <Label text="Username" styleClass="field-label"/>
+                <TextField fx:id="usernameField" styleClass="text-field"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Email" styleClass="field-label"/>
+                <TextField fx:id="emailField" editable="false" styleClass="text-field-readonly"/>
+            </VBox>
+
+            <Button text="Update Username" onAction="#handleUpdateUsername" 
+                    styleClass="primary-button" maxWidth="200"/>
+        </VBox>
+
+        <VBox spacing="15" styleClass="settings-section">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <Text text="Sharing Code" styleClass="section-title"/>
+            <Text text="Share this code with others to collaborate on notes" 
+                  styleClass="subtitle"/>
+
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <TextField fx:id="sharingCodeField" editable="false" 
+                          styleClass="sharing-code-field" HBox.hgrow="ALWAYS"/>
+                <Button text="Copy" onAction="#handleCopyCode" styleClass="secondary-button"/>
+            </HBox>
+
+            <Button text="Generate New Code" onAction="#handleRegenerateCode" 
+                    styleClass="secondary-button" maxWidth="200"/>
+        </VBox>
+
+        <Label fx:id="messageLabel" styleClass="success-label" visible="false"/>
+    </VBox>
+</VBox>

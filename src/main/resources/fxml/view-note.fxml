@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.notesapp.controller.ViewNoteController"
+            styleClass="root-pane">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15" styleClass="top-bar">
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20"/>
+            </padding>
+            
+            <Button text="← Back" onAction="#handleBack" styleClass="secondary-button"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Edit" onAction="#handleEdit" styleClass="primary-button"/>
+            <Button text="Delete" onAction="#handleDelete" styleClass="delete-button"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="20" styleClass="content-pane">
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
+
+            <VBox spacing="10">
+                <Text fx:id="titleLabel" styleClass="note-title"/>
+                <HBox spacing="15">
+                    <Label fx:id="statusLabel" styleClass="status-badge"/>
+                    <Label fx:id="priorityLabel" styleClass="priority-badge"/>
+                    <Label fx:id="dateLabel" styleClass="date-label"/>
+                </HBox>
+            </VBox>
+
+            <Separator/>
+
+            <VBox spacing="10">
+                <Label text="Description" styleClass="section-label"/>
+                <TextArea fx:id="descriptionArea" editable="false" wrapText="true" 
+                         styleClass="text-area-readonly" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <Separator/>
+
+            <VBox spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Collaborators" styleClass="section-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="addCollaboratorButton" text="+ Add Collaborator" 
+                            onAction="#handleAddCollaborator" styleClass="secondary-button"/>
+                </HBox>
+                <ListView fx:id="collaboratorsListView" styleClass="list-view" 
+                         prefHeight="120" maxHeight="120"/>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>
