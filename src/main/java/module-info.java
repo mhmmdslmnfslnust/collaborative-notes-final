@@ -6,6 +6,7 @@ module com.notesapp {
     requires org.mongodb.driver.core;
     requires jbcrypt;
     requires org.antlr.antlr4.runtime;
+    requires java.mail;
 
     opens com.notesapp to javafx.fxml;
     opens com.notesapp.controller to javafx.fxml;
