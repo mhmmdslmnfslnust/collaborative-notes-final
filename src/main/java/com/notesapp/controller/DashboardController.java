@@ -1,12 +1,14 @@
 package com.notesapp.controller;
 
 import com.notesapp.App;
+import com.notesapp.model.CollaborationInvitation;
 import com.notesapp.model.Note;
 import com.notesapp.model.User;
 import com.notesapp.search.SearchCriteria;
 import com.notesapp.search.SearchEvaluator;
 import com.notesapp.search.SearchQueryException;
 import com.notesapp.search.SearchQueryParser;
+import com.notesapp.service.InvitationService;
 import com.notesapp.service.NoteService;
 import com.notesapp.util.SessionManager;
 import javafx.fxml.FXML;
@@ -32,8 +34,11 @@ public class DashboardController {
     private ComboBox<String> filterComboBox;
     @FXML
     private TextField searchField;
+    @FXML
+    private Button invitationsButton;
 
     private final NoteService noteService = new NoteService();
+    private final InvitationService invitationService = new InvitationService();
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy");
     private String currentSearchQuery = null;
 
@@ -46,7 +51,22 @@ public class DashboardController {
         filterComboBox.setValue("All");
         filterComboBox.setOnAction(e -> loadNotes());
 
+        updateInvitationsButton();
         loadNotes();
+    }
+
+    private void updateInvitationsButton() {
+        User currentUser = SessionManager.getInstance().getCurrentUser();
+        List<CollaborationInvitation> pendingInvitations = 
+            invitationService.getPendingInvitations(currentUser.getEmail());
+        
+        if (!pendingInvitations.isEmpty()) {
+            invitationsButton.setText("📨 Invitations (" + pendingInvitations.size() + ")");
+            invitationsButton.setStyle("-fx-background-color: #ff9800; -fx-text-fill: white;");
+        } else {
+            invitationsButton.setText("📨 Invitations");
+            invitationsButton.setStyle("");
+        }
     }
 
     @FXML
@@ -183,7 +203,100 @@ public class DashboardController {
 
     @FXML
     private void handleRefresh() {
+        updateInvitationsButton();
         loadNotes();
+    }
+
+    @FXML
+    private void handleInvitations() {
+        User currentUser = SessionManager.getInstance().getCurrentUser();
+        List<CollaborationInvitation> pendingInvitations = 
+            invitationService.getPendingInvitations(currentUser.getEmail());
+
+        if (pendingInvitations.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("No Invitations");
+            alert.setHeaderText(null);
+            alert.setContentText("You don't have any pending collaboration invitations.");
+            alert.showAndWait();
+            return;
+        }
+
+        // Create dialog to show invitations
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Collaboration Invitations");
+        dialog.setHeaderText("You have " + pendingInvitations.size() + " pending invitation(s)");
+
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(20));
+        content.setPrefWidth(500);
+
+        for (CollaborationInvitation invitation : pendingInvitations) {
+            VBox invCard = new VBox(10);
+            invCard.setStyle("-fx-border-color: #ddd; -fx-border-width: 1; " +
+                           "-fx-padding: 15; -fx-background-color: #f9f9f9; " +
+                           "-fx-border-radius: 5; -fx-background-radius: 5;");
+
+            Label noteTitle = new Label("📝 " + invitation.getNoteTitle());
+            noteTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+            Label sender = new Label("From: " + invitation.getSenderUsername() + 
+                                   " (" + invitation.getSenderEmail() + ")");
+            sender.setStyle("-fx-text-fill: #666;");
+
+            Label date = new Label("Sent: " + dateFormat.format(invitation.getCreatedAt()));
+            date.setStyle("-fx-text-fill: #666; -fx-font-size: 12px;");
+
+            HBox buttons = new HBox(10);
+            Button acceptBtn = new Button("✓ Accept");
+            acceptBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white;");
+            acceptBtn.setOnAction(e -> {
+                boolean success = invitationService.acceptInvitation(invitation.getId(), currentUser);
+                if (success) {
+                    dialog.close();
+                    loadNotes();
+                    updateInvitationsButton();
+                    showAlert("Success", "Invitation accepted! The note has been added to your dashboard.");
+                } else {
+                    showAlert("Error", "Failed to accept invitation");
+                }
+            });
+
+            Button rejectBtn = new Button("✗ Reject");
+            rejectBtn.setStyle("-fx-background-color: #f44336; -fx-text-fill: white;");
+            rejectBtn.setOnAction(e -> {
+                boolean success = invitationService.rejectInvitation(invitation.getId(), currentUser);
+                if (success) {
+                    dialog.close();
+                    updateInvitationsButton();
+                    showAlert("Success", "Invitation rejected");
+                } else {
+                    showAlert("Error", "Failed to reject invitation");
+                }
+            });
+
+            buttons.getChildren().addAll(acceptBtn, rejectBtn);
+            invCard.getChildren().addAll(noteTitle, sender, date, buttons);
+            content.getChildren().add(invCard);
+        }
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefHeight(400);
+
+        dialog.getDialogPane().setContent(scrollPane);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.showAndWait();
+        
+        updateInvitationsButton();
+    }
+
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     @FXML
