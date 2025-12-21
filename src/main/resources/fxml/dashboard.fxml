@@ -36,6 +36,7 @@
 
             <HBox alignment="CENTER_LEFT" spacing="15">
                 <Button text="+ Create Note" onAction="#handleCreateNote" styleClass="primary-button"/>
+                <Button fx:id="invitationsButton" text="📨 Invitations" onAction="#handleInvitations" styleClass="secondary-button"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <TextField fx:id="searchField" promptText="Search notes... (e.g., title:&quot;Project&quot; AND priority:high)" 
                            prefWidth="400" styleClass="text-field"/>
