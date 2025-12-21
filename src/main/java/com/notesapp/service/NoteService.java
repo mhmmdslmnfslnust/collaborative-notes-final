@@ -103,6 +103,19 @@ public class NoteService {
             return false;
         }
 
+        return addCollaboratorInternal(noteId, sharingCode);
+    }
+
+    /**
+     * Internal method to add collaborator without owner check
+     * Used when accepting invitations
+     */
+    public boolean addCollaboratorInternal(ObjectId noteId, String sharingCode) {
+        Document noteDoc = notesCollection.find(Filters.eq("_id", noteId)).first();
+        if (noteDoc == null) {
+            return false;
+        }
+
         @SuppressWarnings("unchecked")
         List<String> collaborators = (List<String>) noteDoc.get("collaboratorUserIds");
         if (collaborators == null) {
@@ -115,9 +128,10 @@ public class NoteService {
                 Filters.eq("_id", noteId),
                 new Document("$set", new Document("collaboratorUserIds", collaborators))
             );
+            return true;
         }
 
-        return true;
+        return false; // Already a collaborator
     }
 
     public boolean removeCollaborator(ObjectId noteId, String sharingCode) {
