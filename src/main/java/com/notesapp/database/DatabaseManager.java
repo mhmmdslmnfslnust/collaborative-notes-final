@@ -44,6 +44,10 @@ public class DatabaseManager {
         return database.getCollection("notes");
     }
     
+    public MongoCollection<Document> getCollaborationInvitationsCollection() {
+        return database.getCollection("collaboration_invitations");
+    }
+    
     public void close() {
         if (mongoClient != null) {
             mongoClient.close();
