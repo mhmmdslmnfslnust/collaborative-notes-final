@@ -100,35 +100,91 @@ public class ViewNoteController {
 
     @FXML
     private void handleAddCollaborator() {
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setTitle("Add Collaborator");
-        dialog.setHeaderText("Add a collaborator to this note");
-        dialog.setContentText("Enter sharing code:");
+        // Create a choice dialog to select between email and sharing code
+        ChoiceDialog<String> choiceDialog = new ChoiceDialog<>("Email", "Email", "Sharing Code");
+        choiceDialog.setTitle("Add Collaborator");
+        choiceDialog.setHeaderText("Choose how to add a collaborator");
+        choiceDialog.setContentText("Method:");
 
-        Optional<String> result = dialog.showAndWait();
-        result.ifPresent(sharingCode -> {
-            User currentUser = SessionManager.getInstance().getCurrentUser();
-            
-            if (sharingCode.equals(currentUser.getSharingCode())) {
-                showAlert("Error", "You cannot add yourself as a collaborator");
-                return;
-            }
+        Optional<String> methodResult = choiceDialog.showAndWait();
+        if (methodResult.isEmpty()) {
+            return;
+        }
 
-            User collaborator = authService.getUserBySharingCode(sharingCode);
-            if (collaborator == null) {
-                showAlert("Error", "Invalid sharing code");
-                return;
-            }
+        String method = methodResult.get();
+        User currentUser = SessionManager.getInstance().getCurrentUser();
 
-            boolean success = noteService.addCollaborator(currentNote.getId(), sharingCode, currentUser);
-            if (success) {
-                currentNote = noteService.getNoteById(currentNote.getId());
-                loadCollaborators();
-                showAlert("Success", "Collaborator added successfully");
-            } else {
-                showAlert("Error", "Failed to add collaborator");
-            }
-        });
+        if ("Email".equals(method)) {
+            // Email invitation method
+            TextInputDialog emailDialog = new TextInputDialog();
+            emailDialog.setTitle("Add Collaborator via Email");
+            emailDialog.setHeaderText("Send collaboration invitation");
+            emailDialog.setContentText("Enter collaborator's email:");
+
+            Optional<String> emailResult = emailDialog.showAndWait();
+            emailResult.ifPresent(email -> {
+                if (email.trim().isEmpty()) {
+                    showAlert("Error", "Email cannot be empty");
+                    return;
+                }
+
+                // Basic email validation
+                if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+                    showAlert("Error", "Invalid email format");
+                    return;
+                }
+
+                // Send invitation
+                com.notesapp.service.InvitationService invitationService = 
+                    new com.notesapp.service.InvitationService();
+                boolean success = invitationService.sendInvitation(
+                    currentNote.getId(), 
+                    email.trim(), 
+                    currentUser
+                );
+
+                if (success) {
+                    showAlert("Success", 
+                        "Invitation sent to " + email + "\n" +
+                        "They will receive an email notification and can accept the invitation from their dashboard.");
+                } else {
+                    showAlert("Error", 
+                        "Failed to send invitation. Please check:\n" +
+                        "• Email exists in the system\n" +
+                        "• User is not already a collaborator\n" +
+                        "• No pending invitation exists");
+                }
+            });
+        } else {
+            // Sharing code method (existing functionality)
+            TextInputDialog codeDialog = new TextInputDialog();
+            codeDialog.setTitle("Add Collaborator via Sharing Code");
+            codeDialog.setHeaderText("Add a collaborator to this note");
+            codeDialog.setContentText("Enter sharing code:");
+
+            Optional<String> codeResult = codeDialog.showAndWait();
+            codeResult.ifPresent(sharingCode -> {
+                if (sharingCode.equals(currentUser.getSharingCode())) {
+                    showAlert("Error", "You cannot add yourself as a collaborator");
+                    return;
+                }
+
+                User collaborator = authService.getUserBySharingCode(sharingCode);
+                if (collaborator == null) {
+                    showAlert("Error", "Invalid sharing code");
+                    return;
+                }
+
+                boolean success = noteService.addCollaborator(currentNote.getId(), sharingCode, currentUser);
+                if (success) {
+                    currentNote = noteService.getNoteById(currentNote.getId());
+                    loadCollaborators();
+                    showAlert("Success", "Collaborator added successfully");
+                } else {
+                    showAlert("Error", "Failed to add collaborator");
+                }
+            });
+        }
     }
 
     private void handleRemoveSelf() {
